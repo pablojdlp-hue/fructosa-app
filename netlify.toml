@@ -1,0 +1,27 @@
+# Configuración de publicación en Netlify (alojamiento estático gratuito).
+[build]
+  # Si alguna prueba falla, no se publica la versión nueva.
+  command = "npm test && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# El service worker y el manifiesto no se guardan en caché,
+# para que el móvil reciba enseguida cada versión nueva.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Content-Type = "application/manifest+json"
+
+# Los archivos con huella en el nombre no cambian nunca.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
