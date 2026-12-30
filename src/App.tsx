@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import datos from './data/alimentos.json'
 import { buscar, leerCopia, motivos, nivelVisible, type Alimento, type Nivel, type Valoracion } from './engine/alimentos'
+import { ALIMENTOS, Semaforo, TEXTO, textoNivel } from './comun'
+import { Escanear, Etiqueta, Producto } from './Escanear'
 import { useValoraciones } from './valoraciones'
 
-const ALIMENTOS = datos as Alimento[]
 const NIVELES: Nivel[] = [0, 1, 2, 3, 4]
-const TEXTO = ['Libre', 'Suele sentar bien', 'Con moderación', 'Poco y con cuidado', 'Evitar']
 const MAXIMO = 60
 
 const DIBUJO: Record<string, string> = {
@@ -27,16 +26,7 @@ const dibujo = (a: Alimento) => DIBUJO_PROPIO[a.nombre.toLowerCase().split(' ')[
 
 type Filtro = 'todos' | 'mios' | Nivel
 
-const textoNivel = (n: Nivel | null) => (n === null ? 'Sin dato fiable' : TEXTO[n])
 const gramos = (n: number | null) => (n === null ? 'Sin dato' : `${n.toLocaleString('es')} g`)
-
-function Semaforo({ nivel }: { nivel: Nivel | null }) {
-  return (
-    <span className={`semaforo n${nivel ?? 'x'}`} aria-hidden="true">
-      {nivel ?? '?'}
-    </span>
-  )
-}
 
 function useRuta() {
   const [ruta, setRuta] = useState(location.hash)
@@ -53,12 +43,13 @@ export function App() {
   const { valoraciones, valorar, guardar, fallo } = useValoraciones()
   const [texto, setTexto] = useState('')
   const [filtro, setFiltro] = useState<Filtro>('todos')
+  const [, pantalla, dato] = ruta.split('/')
   const elegido = ALIMENTOS.find((a) => ruta === `#/alimento/${a.id}`)
 
   // Con llaves: scrollTo devuelve una promesa en navegadores nuevos y React la tomaría por limpieza.
   useEffect(() => {
     scrollTo(0, 0)
-  }, [elegido])
+  }, [ruta])
 
   return (
     <>
@@ -74,6 +65,12 @@ export function App() {
           propia={valoraciones[elegido.id]}
           valorar={(v) => valorar(elegido.id, v)}
         />
+      ) : pantalla === 'escanear' ? (
+        <Escanear valoraciones={valoraciones} />
+      ) : pantalla === 'producto' && dato ? (
+        <Producto key={dato} codigo={dato} valoraciones={valoraciones} />
+      ) : pantalla === 'etiqueta' ? (
+        <Etiqueta key={dato} codigo={dato} valoraciones={valoraciones} />
       ) : (
         <Buscador {...{ texto, setTexto, filtro, setFiltro, valoraciones, guardar }} />
       )}
@@ -81,6 +78,14 @@ export function App() {
         Orientativo y solo para la <strong>malabsorción</strong> de fructosa. No sirve para la intolerancia hereditaria
         (IHF) ni sustituye a tu médico o dietista.
       </footer>
+      <nav aria-label="Secciones">
+        <a href="#/" aria-current={!pantalla || pantalla === 'alimento' ? 'page' : undefined}>
+          <span aria-hidden="true">🔍</span> Buscar
+        </a>
+        <a href="#/escanear" aria-current={pantalla && pantalla !== 'alimento' ? 'page' : undefined}>
+          <span aria-hidden="true">📷</span> Escanear
+        </a>
+      </nav>
     </>
   )
 }
@@ -221,9 +226,9 @@ function Ficha({ alimento: a, propia, valorar }: PropsFicha) {
   const original = a.niveles.fructosa
   return (
     <main className="ficha">
-      <a className="volver" href="#/">
-        ← Buscar otro
-      </a>
+      <button className="volver" onClick={() => (history.length > 1 ? history.back() : (location.hash = '#/'))}>
+        ← Volver
+      </button>
       <section className={`veredicto n${nivel ?? 'x'}`}>
         <span className="dibujo" aria-hidden="true">
           {dibujo(a)}

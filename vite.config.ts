@@ -25,7 +25,18 @@ export default defineConfig({
           { src: 'icons/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png}'],
+        // Pesan varios megas: se bajan la primera vez que se usa la cámara y se quedan guardados.
+        globIgnores: ['ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: /\/ocr\/|\.wasm$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'lectores-1' },
+          },
+        ],
+      },
     }),
   ],
   test: { include: ['src/**/*.test.ts'] },

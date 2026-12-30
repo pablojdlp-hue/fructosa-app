@@ -1,6 +1,6 @@
 # App para la intolerancia a la fructosa: diseño
 
-Aprobado por Pablo. Hecha la fase 1.
+Aprobado por Pablo. Hechas las fases 1 y 2.
 
 ## Decisiones tomadas
 

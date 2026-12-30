@@ -37,7 +37,7 @@ export function normalizar(texto: string): string {
     .trim()
 }
 
-const singular = (p: string) => (p.length > 3 ? p.replace(/(?<=[^aeiou])es$|s$/, '') : p)
+export const singular = (p: string) => (p.length > 3 ? p.replace(/(?<=[^aeiou])es$|s$/, '') : p)
 
 /** Todas las palabras buscadas deben aparecer; primero los nombres que empiezan por lo escrito. */
 export function buscar(alimentos: Alimento[], texto: string): Alimento[] {
