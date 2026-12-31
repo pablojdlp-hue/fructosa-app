@@ -37,7 +37,8 @@ export function normalizar(texto: string): string {
     .trim()
 }
 
-export const singular = (p: string) => (p.length > 3 ? p.replace(/(?<=[^aeiou])es$|s$/, '') : p)
+// Sin (?<=…): los iPhone con iOS anterior a 16.4 no lo entienden y la app entera se queda en blanco.
+export const singular = (p: string) => (p.length > 3 ? p.replace(/([^aeiou])es$|s$/, '$1') : p)
 
 /** Todas las palabras buscadas deben aparecer; primero los nombres que empiezan por lo escrito. */
 export function buscar(alimentos: Alimento[], texto: string): Alimento[] {

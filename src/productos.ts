@@ -32,9 +32,9 @@ export function guardarProducto(codigo: string, producto: Producto): boolean {
 /** null: no está en Open Food Facts. Lanza un error si no hay conexión. */
 export async function consultar(codigo: string): Promise<Producto | null> {
   const campos = 'product_name,product_name_es,brands,lang,ingredients_text,ingredients_text_es,nutriments'
-  const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${codigo}?fields=${campos}`, {
-    signal: AbortSignal.timeout(15000),
-  })
+  const corte = new AbortController()
+  setTimeout(() => corte.abort(), 15000)
+  const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${codigo}?fields=${campos}`, { signal: corte.signal })
   if (r.status === 404) return null
   if (!r.ok) throw new Error(`Open Food Facts: ${r.status}`)
   return leerRespuesta(await r.json())

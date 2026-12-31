@@ -5,6 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   base: './',
+  // Móviles de hace unos años incluidos.
+  build: { target: ['es2020', 'safari14', 'chrome87'] },
   plugins: [
     react(),
     VitePWA({

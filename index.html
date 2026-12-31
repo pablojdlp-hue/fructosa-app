@@ -9,7 +9,35 @@
     <title>Fructosa</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><p style="padding: 2rem; font-family: sans-serif">Cargando…</p></div>
+    <script>
+      // Si la app no arranca, que se vea por qué. En JavaScript antiguo para que funcione en cualquier móvil.
+      (function () {
+        var error = ''
+        function avisar() {
+          var raiz = document.getElementById('root')
+          if (raiz.querySelector('main')) return
+          raiz.innerHTML =
+            '<div style="padding:2rem;font-family:sans-serif"><h1>La app no ha podido abrirse</h1>' +
+            '<p>Pulsa «Reparar». Tus niveles no se borran. Si sigue igual, manda una captura de esta pantalla.</p>' +
+            '<p><button id="reparar" style="font-size:1.1rem;padding:.8rem 1.2rem">Reparar</button></p><p><small id="detalle"></small></p></div>'
+          document.getElementById('detalle').textContent = (error || 'Sin respuesta') + ' · ' + navigator.userAgent
+          document.getElementById('reparar').onclick = function () {
+            var tareas = []
+            if (window.caches) tareas.push(caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n) })) }))
+            if (navigator.serviceWorker)
+              tareas.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister() })) }))
+            function recargar() { location.replace(location.pathname + '?r=' + Date.now()) }
+            Promise.all(tareas).then(recargar, recargar)
+          }
+        }
+        window.addEventListener('error', function (e) {
+          error = e.message || 'No se ha podido descargar un archivo'
+          setTimeout(avisar, 300)
+        }, true)
+        setTimeout(avisar, 12000)
+      })()
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
